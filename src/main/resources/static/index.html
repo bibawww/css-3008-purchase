@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purchase Requests · CSS-3008</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <h1>Purchase Requests</h1>
+    <p class="sub">CSS-3008 · Corporate Development · purchase-request tracker</p>
+    <ul class="roles">
+      <li><strong>EMPLOYEE</strong> (junior): creates and reads purchase requests. Cannot approve.</li>
+      <li><strong>MANAGER</strong> (senior): same, and may <em>approve</em> a request (DRAFT → APPROVED).</li>
+    </ul>
+  </header>
+
+  <main>
+    <section id="login-view" class="card">
+      <h2>Sign in</h2>
+      <form id="login-form" autocomplete="off">
+        <label>Username
+          <input id="username" name="username" required>
+        </label>
+        <label>Password
+          <input id="password" name="password" type="password" required>
+        </label>
+        <button type="submit">Log in</button>
+      </form>
+
+      <div class="dev-note">
+        <strong>Dev-only users</strong> (classroom passwords, laptop profile only)
+        <table>
+          <tr><th>username</th><th>password</th><th>role</th><th></th></tr>
+          <tr><td>employee</td><td>employee-dev</td><td>EMPLOYEE (junior)</td>
+              <td><button type="button" class="small" data-user="employee" data-pass="employee-dev">fill</button></td></tr>
+          <tr><td>manager</td><td>manager-dev</td><td>MANAGER (senior)</td>
+              <td><button type="button" class="small" data-user="manager" data-pass="manager-dev">fill</button></td></tr>
+        </table>
+      </div>
+
+      <button type="button" id="anon-call" class="secondary">Call the API without a token</button>
+    </section>
+
+    <section id="app-view" class="card" hidden>
+      <div class="who">
+        <div>
+          <div>Signed in as <strong id="who-name"></strong></div>
+          <div>Role: <strong id="who-role"></strong></div>
+          <div>Token valid for: <strong id="who-expires"></strong></div>
+        </div>
+        <button type="button" id="logout" class="secondary">Log out</button>
+      </div>
+
+      <h2>Allowed call</h2>
+      <form id="create-form" autocomplete="off">
+        <label>Business key <input id="business-key" required></label>
+        <label>Title <input id="title" maxlength="120" required></label>
+        <button type="submit">Create purchase request</button>
+      </form>
+      <button type="button" id="read" disabled>Read the last request</button>
+      <p class="last">Last request: <code id="last-id">none yet</code></p>
+
+      <h2>Locked action</h2>
+      <p class="hint">Approve is for MANAGER only. The employee gets 403 and the row stays as it was.</p>
+      <button type="button" id="approve" disabled>Approve the last request</button>
+    </section>
+
+    <section class="card">
+      <h2>Last response</h2>
+      <pre id="result" class="idle" aria-live="polite">Nothing sent yet.</pre>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

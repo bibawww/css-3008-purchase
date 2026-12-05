@@ -1,3 +1,4 @@
+# Production reads everything secret from the environment. No default secret.
 spring:
   datasource:
     url: ${CSS_DB_URL}
@@ -8,3 +9,5 @@ app:
   downstream:
     base-url: ${CSS_DOWNSTREAM_URL:http://localhost:9090}
     timeout: 2s
+  jwt:
+    secret: ${CSS_JWT_SECRET}

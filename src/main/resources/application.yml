@@ -1,8 +1,10 @@
+# Shared by every run. No password and no secret here.
 spring:
   profiles:
     default: dev
 
 server:
+  port: ${PORT:8080}
   error:
     include-stacktrace: never
     include-message: never
@@ -24,3 +26,12 @@ management:
 info:
   app:
     name: css-3008-purchase
+
+app:
+  jwt:
+    issuer: css-3008-purchase
+    ttl: 15m
+
+logging:
+  pattern:
+    level: "%5p correlationId=%X{correlationId:--}"

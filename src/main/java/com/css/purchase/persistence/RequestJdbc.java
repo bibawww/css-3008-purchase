@@ -56,4 +56,11 @@ public class RequestJdbc {
         id);
     return rows.stream().findFirst();
   }
+
+  /** Lab 5: one atomic UPDATE. Returns 0 when the row is not in the expected status any more. */
+  public int updateStatus(UUID id, String fromStatus, String toStatus) {
+    return jdbc.update(
+        "UPDATE purchase_request SET status = ? WHERE id = ? AND status = ?",
+        toStatus, id, fromStatus);
+  }
 }

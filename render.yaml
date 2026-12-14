@@ -1,0 +1,43 @@
+# Render Blueprint: public demo of the purchase-request portal.
+# Runs the "dev" profile so the two classroom users (employee / manager) exist.
+# Database and JWT secret come from Render, never from the dev yml.
+databases:
+  - name: purchase-db
+    plan: free
+    databaseName: css
+    user: css
+
+services:
+  - type: web
+    name: css-3008-purchase
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: dev
+      - key: DB_HOST
+        fromDatabase: { name: purchase-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: purchase-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: purchase-db, property: database }
+      # Spring fills in the ${...} placeholders from the three variables above.
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase: { name: purchase-db, property: user }
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase: { name: purchase-db, property: password }
+      - key: APP_JWT_SECRET
+        generateValue: true
+      # Create the table on first start. Later starts hit "already exists"; that error is skipped.
+      - key: SPRING_SQL_INIT_MODE
+        value: always
+      - key: SPRING_SQL_INIT_SCHEMA_LOCATIONS
+        value: classpath:db/schema.sql
+      - key: SPRING_SQL_INIT_CONTINUE_ON_ERROR
+        value: "true"
+      - key: APP_DOWNSTREAM_BASEURL
+        value: http://localhost:9090

@@ -1,0 +1,36 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: css
+          POSTGRES_PASSWORD: css
+          POSTGRES_DB: css
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U css -d css"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # The tests expect the Lab 3 table to exist, as it does in the local database.
+      # Remove this step if your tests create the table themselves.
+      - name: Create the Lab 3 table
+        run: psql -h localhost -U css -d css -f src/main/resources/db/schema.sql
+        env:
+          PGPASSWORD: css
+      - run: mvn -B -ntp verify

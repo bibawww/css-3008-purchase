@@ -1,0 +1,20 @@
+# Image for the public demo on Render.
+# Same build as Dockerfile, plus the dev budget mock running next to the app,
+# so approve has a budget system to call (POST http://localhost:9090/budget/check).
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY pom.xml .
+COPY src src
+RUN mvn -B -ntp -DskipTests package
+
+FROM eclipse-temurin:21-jre-jammy
+WORKDIR /app
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 10001 app
+COPY --from=build /src/target/*.jar app.jar
+COPY scripts/mock-downstream.py mock-downstream.py
+USER app
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "python3 /app/mock-downstream.py & exec java -XX:MaxRAMPercentage=60 -jar /app/app.jar"]

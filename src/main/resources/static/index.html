@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purchase Requests · CSS-3008</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+  <!-- ============ LOGIN ============ -->
+  <div id="login-view" class="login">
+    <aside class="login-side">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">PR</span>
+        <span>Purchase Requests</span>
+      </div>
+      <div class="pitch">
+        <h1>From draft to order, with nobody skipping approval.</h1>
+        <p>CSS-3008 · Corporate Development. Every purchase request starts as a draft,
+           a manager approves it after a budget check, and only then is it ordered.</p>
+        <ol class="flow" aria-label="Status flow">
+          <li><span class="pill s-DRAFT">DRAFT</span></li>
+          <li aria-hidden="true" class="arrow">→</li>
+          <li><span class="pill s-APPROVED">APPROVED</span></li>
+          <li aria-hidden="true" class="arrow">→</li>
+          <li><span class="pill s-ORDERED">ORDERED</span></li>
+        </ol>
+      </div>
+      <p class="side-foot">Spring Boot 3 · JWT · PostgreSQL</p>
+    </aside>
+
+    <main class="login-main">
+      <form id="login-form" class="login-card" autocomplete="off" novalidate>
+        <h2>Sign in</h2>
+        <p class="muted">Use your work account. The token lasts 15 minutes and lives only in this tab.</p>
+
+        <label class="field">
+          <span>Username</span>
+          <input id="username" name="username" required autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="password" name="password" type="password" required autocomplete="off">
+        </label>
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn primary wide" id="login-btn">Sign in</button>
+
+        <div class="dev-users">
+          <div class="dev-title">Dev profile users <span class="muted">(laptop only)</span></div>
+          <button type="button" class="user-chip" data-user="employee" data-pass="employee-dev">
+            <span class="avatar">E</span>
+            <span><strong>employee</strong><small>EMPLOYEE · creates, reads</small></span>
+          </button>
+          <button type="button" class="user-chip" data-user="manager" data-pass="manager-dev">
+            <span class="avatar m">M</span>
+            <span><strong>manager</strong><small>MANAGER · can also approve</small></span>
+          </button>
+        </div>
+
+        <button type="button" id="anon-call" class="link">Try the API without a token →</button>
+      </form>
+    </main>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div id="app-view" class="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">PR</span>
+        <span>Purchase Requests</span>
+      </div>
+      <div class="session">
+        <span class="timer" title="Access token time left">
+          <span class="dot" aria-hidden="true"></span><span id="who-expires">--:--</span>
+        </span>
+        <span class="user">
+          <span class="avatar" id="who-avatar">?</span>
+          <span><strong id="who-name"></strong><small id="who-role"></small></span>
+        </span>
+        <button type="button" id="logout" class="btn ghost">Log out</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <h1>Requests</h1>
+            <p class="muted" id="role-hint"></p>
+          </div>
+          <button type="button" class="btn primary" id="new-btn">+ New request</button>
+        </div>
+
+        <section class="stats" aria-label="Counts by status">
+          <div class="stat"><span class="stat-n" id="n-all">0</span><span>Total</span></div>
+          <div class="stat"><span class="stat-n" id="n-DRAFT">0</span><span><i class="sw s-DRAFT"></i>Draft</span></div>
+          <div class="stat"><span class="stat-n" id="n-APPROVED">0</span><span><i class="sw s-APPROVED"></i>Approved</span></div>
+          <div class="stat"><span class="stat-n" id="n-ORDERED">0</span><span><i class="sw s-ORDERED"></i>Ordered</span></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div class="filters" role="tablist" aria-label="Filter by status">
+              <button type="button" class="chip active" data-filter="ALL">All</button>
+              <button type="button" class="chip" data-filter="DRAFT">Draft</button>
+              <button type="button" class="chip" data-filter="APPROVED">Approved</button>
+              <button type="button" class="chip" data-filter="ORDERED">Ordered</button>
+            </div>
+            <div class="panel-tools">
+              <input id="search" type="search" placeholder="Search key or title" aria-label="Search">
+              <button type="button" class="btn ghost" id="refresh" title="Reload every row from the server">Refresh</button>
+            </div>
+          </div>
+
+          <table class="grid">
+            <thead>
+              <tr><th>Business key</th><th>Title</th><th>Status</th><th class="right">Action</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div id="empty" class="empty">
+            <p><strong>No requests yet.</strong></p>
+            <p class="muted">Create one, or open an existing request by its ID below.</p>
+          </div>
+
+          <form id="open-form" class="open-form" autocomplete="off">
+            <label for="open-id" class="muted">Open by ID</label>
+            <input id="open-id" placeholder="UUID, e.g. 3f2b…" spellcheck="false">
+            <button type="submit" class="btn ghost">Open</button>
+          </form>
+        </section>
+      </main>
+
+      <aside class="log" aria-label="API calls">
+        <div class="log-head">
+          <h2>API calls</h2>
+          <button type="button" class="link" id="clear-log">Clear</button>
+        </div>
+        <ol id="log-list" class="log-list" aria-live="polite"></ol>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ============ NEW REQUEST DIALOG ============ -->
+  <dialog id="new-dialog" class="dialog">
+    <form id="create-form" method="dialog" autocomplete="off" novalidate>
+      <h2>New purchase request</h2>
+      <label class="field">
+        <span>Business key</span>
+        <input id="business-key" required>
+        <small class="muted">Unique, like PR-19. A repeated key is refused with 409.</small>
+      </label>
+      <label class="field">
+        <span>Title <small class="muted" id="title-count">0 / 120</small></span>
+        <input id="title" maxlength="120" required>
+      </label>
+      <p id="create-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="cancel-new">Cancel</button>
+        <button type="submit" class="btn primary">Create as draft</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ DETAIL DRAWER ============ -->
+  <dialog id="detail" class="drawer">
+    <div class="drawer-head">
+      <div>
+        <div class="muted small">Purchase request</div>
+        <h2 id="d-key"></h2>
+      </div>
+      <button type="button" class="icon-btn" id="close-detail" aria-label="Close">×</button>
+    </div>
+    <p id="d-title" class="d-title"></p>
+
+    <ol class="timeline" id="d-timeline">
+      <li data-step="DRAFT"><span class="node"></span><div><strong>Draft</strong><small>Created by an employee or manager</small></div></li>
+      <li data-step="APPROVED"><span class="node"></span><div><strong>Approved</strong><small>Manager only, after the budget check</small></div></li>
+      <li data-step="ORDERED"><span class="node"></span><div><strong>Ordered</strong><small>Only an approved request can be ordered</small></div></li>
+    </ol>
+
+    <dl class="meta">
+      <dt>ID</dt><dd><code id="d-id"></code> <button type="button" class="link" id="copy-id">Copy</button></dd>
+      <dt>Status</dt><dd id="d-status"></dd>
+    </dl>
+
+    <div id="d-msg" class="notice" hidden></div>
+
+    <div class="drawer-actions">
+      <button type="button" class="btn ghost" id="d-reload">Reload</button>
+      <button type="button" class="btn primary" id="d-approve">Approve</button>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="assertive"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
